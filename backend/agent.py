@@ -10,6 +10,7 @@ from datetime import datetime
 from cache import cache
 from database import SessionLocal
 from models import User, ChatSession, ChatMessage
+from sqlalchemy import delete, func, select
 
 load_dotenv()
 
@@ -18,7 +19,7 @@ MODEL = os.getenv("MODEL")
 BASE_URL = os.getenv("BASE_URL")
 
 class ConversationStorage:
-    """对话存储（PostgreSQL + Redis）。"""
+    """对话存储（MySQL + Redis）。"""
 
     @staticmethod
     def _messages_cache_key(user_id: str, session_id: str) -> str:
@@ -42,27 +43,29 @@ class ConversationStorage:
                 messages.append(SystemMessage(content=content))
         return messages
 
-    def save(self, user_id: str, session_id: str, messages: list, metadata: dict = None, extra_message_data: list = None):
+    async def save(self, user_id: str, session_id: str, messages: list, metadata: dict = None, extra_message_data: list = None):
         """保存对话"""
-        db = SessionLocal()
-        try:
-            user = db.query(User).filter(User.username == user_id).first()
+        async with SessionLocal() as db:
+            user_result = await db.execute(select(User).where(User.username == user_id))
+            user = user_result.scalar_one_or_none()
             if not user:
                 return
 
-            session = (
-                db.query(ChatSession)
-                .filter(ChatSession.user_id == user.id, ChatSession.session_id == session_id)
-                .first()
+            session_result = await db.execute(
+                select(ChatSession).where(
+                    ChatSession.user_id == user.id,
+                    ChatSession.session_id == session_id,
+                )
             )
+            session = session_result.scalar_one_or_none()
             if not session:
                 session = ChatSession(user_id=user.id, session_id=session_id, metadata_json=metadata or {})
                 db.add(session)
-                db.flush()
+                await db.flush()
             else:
                 session.metadata_json = metadata or {}
 
-            db.query(ChatMessage).filter(ChatMessage.session_ref_id == session.id).delete(synchronize_session=False)
+            await db.execute(delete(ChatMessage).where(ChatMessage.session_ref_id == session.id))
 
             serialized = []
             now = datetime.utcnow()
@@ -91,47 +94,48 @@ class ConversationStorage:
                 )
 
             session.updated_at = now
-            db.commit()
+            await db.commit()
 
             cache.set_json(self._messages_cache_key(user_id, session_id), serialized)
             cache.delete(self._sessions_cache_key(user_id))
-        finally:
-            db.close()
 
-    def load(self, user_id: str, session_id: str) -> list:
+    async def load(self, user_id: str, session_id: str) -> list:
         """加载对话"""
         cached = cache.get_json(self._messages_cache_key(user_id, session_id))
         if cached is not None:
             return self._to_langchain_messages(cached)
 
-        records = self.get_session_messages(user_id, session_id)
+        records = await self.get_session_messages(user_id, session_id)
         cache.set_json(self._messages_cache_key(user_id, session_id), records)
         return self._to_langchain_messages(records)
 
-    def list_sessions(self, user_id: str) -> list:
+    async def list_sessions(self, user_id: str) -> list:
         """列出用户的所有会话"""
-        return [item["session_id"] for item in self.list_session_infos(user_id)]
+        return [item["session_id"] for item in await self.list_session_infos(user_id)]
 
-    def list_session_infos(self, user_id: str) -> list[dict]:
+    async def list_session_infos(self, user_id: str) -> list[dict]:
         cached = cache.get_json(self._sessions_cache_key(user_id))
         if cached is not None:
             return cached
 
-        db = SessionLocal()
-        try:
-            user = db.query(User).filter(User.username == user_id).first()
+        async with SessionLocal() as db:
+            user_result = await db.execute(select(User).where(User.username == user_id))
+            user = user_result.scalar_one_or_none()
             if not user:
                 return []
 
-            sessions = (
-                db.query(ChatSession)
-                .filter(ChatSession.user_id == user.id)
+            sessions_result = await db.execute(
+                select(ChatSession)
+                .where(ChatSession.user_id == user.id)
                 .order_by(ChatSession.updated_at.desc())
-                .all()
             )
+            sessions = sessions_result.scalars().all()
             result = []
             for s in sessions:
-                count = db.query(ChatMessage).filter(ChatMessage.session_ref_id == s.id).count()
+                count_result = await db.execute(
+                    select(func.count()).select_from(ChatMessage).where(ChatMessage.session_ref_id == s.id)
+                )
+                count = count_result.scalar_one()
                 result.append(
                     {
                         "session_id": s.session_id,
@@ -141,33 +145,33 @@ class ConversationStorage:
                 )
             cache.set_json(self._sessions_cache_key(user_id), result)
             return result
-        finally:
-            db.close()
 
-    def get_session_messages(self, user_id: str, session_id: str) -> list[dict]:
+    async def get_session_messages(self, user_id: str, session_id: str) -> list[dict]:
         cached = cache.get_json(self._messages_cache_key(user_id, session_id))
         if cached is not None:
             return cached
 
-        db = SessionLocal()
-        try:
-            user = db.query(User).filter(User.username == user_id).first()
+        async with SessionLocal() as db:
+            user_result = await db.execute(select(User).where(User.username == user_id))
+            user = user_result.scalar_one_or_none()
             if not user:
                 return []
-            session = (
-                db.query(ChatSession)
-                .filter(ChatSession.user_id == user.id, ChatSession.session_id == session_id)
-                .first()
+            session_result = await db.execute(
+                select(ChatSession).where(
+                    ChatSession.user_id == user.id,
+                    ChatSession.session_id == session_id,
+                )
             )
+            session = session_result.scalar_one_or_none()
             if not session:
                 return []
 
-            rows = (
-                db.query(ChatMessage)
-                .filter(ChatMessage.session_ref_id == session.id)
+            rows_result = await db.execute(
+                select(ChatMessage)
+                .where(ChatMessage.session_ref_id == session.id)
                 .order_by(ChatMessage.id.asc())
-                .all()
             )
+            rows = rows_result.scalars().all()
             result = [
                 {
                     "type": row.message_type,
@@ -179,31 +183,29 @@ class ConversationStorage:
             ]
             cache.set_json(self._messages_cache_key(user_id, session_id), result)
             return result
-        finally:
-            db.close()
 
-    def delete_session(self, user_id: str, session_id: str) -> bool:
+    async def delete_session(self, user_id: str, session_id: str) -> bool:
         """删除指定用户的会话，返回是否删除成功"""
-        db = SessionLocal()
-        try:
-            user = db.query(User).filter(User.username == user_id).first()
+        async with SessionLocal() as db:
+            user_result = await db.execute(select(User).where(User.username == user_id))
+            user = user_result.scalar_one_or_none()
             if not user:
                 return False
-            session = (
-                db.query(ChatSession)
-                .filter(ChatSession.user_id == user.id, ChatSession.session_id == session_id)
-                .first()
+            session_result = await db.execute(
+                select(ChatSession).where(
+                    ChatSession.user_id == user.id,
+                    ChatSession.session_id == session_id,
+                )
             )
+            session = session_result.scalar_one_or_none()
             if not session:
                 return False
 
-            db.delete(session)
-            db.commit()
+            await db.delete(session)
+            await db.commit()
             cache.delete(self._messages_cache_key(user_id, session_id))
             cache.delete(self._sessions_cache_key(user_id))
             return True
-        finally:
-            db.close()
 
 
 
@@ -258,9 +260,9 @@ def summarize_old_messages(model, messages: list) -> str:
     return summary
 
 
-def chat_with_agent(user_text: str, user_id: str = "default_user", session_id: str = "default_session"):
+async def chat_with_agent(user_text: str, user_id: str = "default_user", session_id: str = "default_session"):
     """使用 Agent 处理用户消息并返回响应"""
-    messages = storage.load(user_id, session_id)
+    messages = await storage.load(user_id, session_id)
 
     # 清理可能残留的 RAG 上下文，避免跨请求污染
     get_last_rag_context(clear=True)
@@ -274,7 +276,8 @@ def chat_with_agent(user_text: str, user_id: str = "default_user", session_id: s
         ] + messages[40:]
 
     messages.append(HumanMessage(content=user_text))
-    result = agent.invoke(
+    result = await asyncio.to_thread(
+        agent.invoke,
         {"messages": messages},
         config={"recursion_limit": 8},
     )
@@ -299,7 +302,7 @@ def chat_with_agent(user_text: str, user_id: str = "default_user", session_id: s
     rag_trace = rag_context.get("rag_trace") if rag_context else None
 
     extra_message_data = [None] * (len(messages) - 1) + [{"rag_trace": rag_trace}]
-    storage.save(user_id, session_id, messages, extra_message_data=extra_message_data)
+    await storage.save(user_id, session_id, messages, extra_message_data=extra_message_data)
 
     return {
         "response": response_content,
@@ -313,7 +316,7 @@ async def chat_with_agent_stream(user_text: str, user_id: str = "default_user", 
     架构：使用统一输出队列 + 后台任务，确保 RAG 检索步骤在工具执行期间实时推送，
     而非等待工具完成后才显示。
     """
-    messages = storage.load(user_id, session_id)
+    messages = await storage.load(user_id, session_id)
 
     # 清理可能残留的 RAG 上下文
     get_last_rag_context(clear=True)
@@ -412,4 +415,4 @@ async def chat_with_agent_stream(user_text: str, user_id: str = "default_user", 
     # 保存对话
     messages.append(AIMessage(content=full_response))
     extra_message_data = [None] * (len(messages) - 1) + [{"rag_trace": rag_trace}]
-    storage.save(user_id, session_id, messages, extra_message_data=extra_message_data)
+    await storage.save(user_id, session_id, messages, extra_message_data=extra_message_data)

@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -12,11 +14,12 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Cute Cat Bot API")
+    @asynccontextmanager
+    async def startup(app: FastAPI):
+        await init_db()
+        yield
 
-    @app.on_event("startup")
-    async def _startup_init_db():
-        init_db()
+    app = FastAPI(title="Cute Cat Bot API",lifespan=startup)
 
     app.add_middleware(
         CORSMiddleware,
@@ -51,4 +54,4 @@ app = create_app()
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", 8000)))
+    uvicorn.run(app, host="127.0.0.1", port=8000)

@@ -5,7 +5,8 @@ from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from agent import chat_with_agent, chat_with_agent_stream, storage
 from auth import authenticate_user, create_access_token, get_current_user, get_db, get_password_hash, require_admin, resolve_role
@@ -61,28 +62,29 @@ def _remove_bm25_stats_for_filename(filename: str) -> None:
 
 
 @router.post("/auth/register", response_model=AuthResponse)
-async def register(request: RegisterRequest, db: Session = Depends(get_db)):
+async def register(request: RegisterRequest, db: AsyncSession = Depends(get_db)):
     username = (request.username or "").strip()
     password = (request.password or "").strip()
     if not username or not password:
         raise HTTPException(status_code=400, detail="用户名和密码不能为空")
 
-    exists = db.query(User).filter(User.username == username).first()
+    exists_result = await db.execute(select(User).where(User.username == username))
+    exists = exists_result.scalar_one_or_none()
     if exists:
         raise HTTPException(status_code=409, detail="用户名已存在")
 
     role = resolve_role(request.role, request.admin_code)
     user = User(username=username, password_hash=get_password_hash(password), role=role)
     db.add(user)
-    db.commit()
+    await db.commit()
 
     token = create_access_token(username=username, role=role)
     return AuthResponse(access_token=token, username=username, role=role)
 
 
 @router.post("/auth/login", response_model=AuthResponse)
-async def login(request: LoginRequest, db: Session = Depends(get_db)):
-    user = authenticate_user(db, request.username, request.password)
+async def login(request: LoginRequest, db: AsyncSession = Depends(get_db)):
+    user = await authenticate_user(db, request.username, request.password)
     if not user:
         raise HTTPException(status_code=401, detail="用户名或密码错误")
     token = create_access_token(username=user.username, role=user.role)
@@ -105,7 +107,7 @@ async def get_session_messages(session_id: str, current_user: User = Depends(get
                 timestamp=msg["timestamp"],
                 rag_trace=msg.get("rag_trace"),
             )
-            for msg in storage.get_session_messages(current_user.username, session_id)
+            for msg in await storage.get_session_messages(current_user.username, session_id)
         ]
         return SessionMessagesResponse(messages=messages)
     except Exception as e:
@@ -116,7 +118,7 @@ async def get_session_messages(session_id: str, current_user: User = Depends(get
 async def list_sessions(current_user: User = Depends(get_current_user)):
     """获取当前用户的所有会话列表"""
     try:
-        sessions = [SessionInfo(**item) for item in storage.list_session_infos(current_user.username)]
+        sessions = [SessionInfo(**item) for item in await storage.list_session_infos(current_user.username)]
         sessions.sort(key=lambda x: x.updated_at, reverse=True)
         return SessionListResponse(sessions=sessions)
     except Exception as e:
@@ -127,7 +129,7 @@ async def list_sessions(current_user: User = Depends(get_current_user)):
 async def delete_session(session_id: str, current_user: User = Depends(get_current_user)):
     """删除当前用户的指定会话"""
     try:
-        deleted = storage.delete_session(current_user.username, session_id)
+        deleted = await storage.delete_session(current_user.username, session_id)
         if not deleted:
             raise HTTPException(status_code=404, detail="会话不存在")
         return SessionDeleteResponse(session_id=session_id, message="成功删除会话")
@@ -141,7 +143,7 @@ async def delete_session(session_id: str, current_user: User = Depends(get_curre
 async def chat_endpoint(request: ChatRequest, current_user: User = Depends(get_current_user)):
     try:
         session_id = request.session_id or "default_session"
-        resp = chat_with_agent(request.message, current_user.username, session_id)
+        resp = await chat_with_agent(request.message, current_user.username, session_id)
         if isinstance(resp, dict):
             return ChatResponse(**resp)
         return ChatResponse(response=resp)
@@ -305,7 +307,7 @@ def _process_delete_job(job_id: str, filename: str) -> None:
         delete_job_manager.complete_step(job_id, "milvus", f"向量数据已删除：{deleted_count} 条")
 
         failed_step = "parent_store"
-        delete_job_manager.update_step(job_id, "parent_store", 30, "running", "正在删除 PostgreSQL 父级分块")
+        delete_job_manager.update_step(job_id, "parent_store", 30, "running", "正在删除 MySQL 父级分块")
         parent_chunk_store.delete_by_filename(filename)
         delete_job_manager.complete_step(job_id, "parent_store", "父级分块已删除")
 
@@ -450,7 +452,7 @@ async def upload_document(file: UploadFile = File(...), _: User = Depends(requir
         except Exception:
             pass
         try:
-            parent_chunk_store.delete_by_filename(filename)
+            await parent_chunk_store.adelete_by_filename(filename)
         except Exception:
             pass
 
@@ -472,7 +474,7 @@ async def upload_document(file: UploadFile = File(...), _: User = Depends(requir
         if not leaf_docs:
             raise HTTPException(status_code=500, detail="文档处理失败，未生成可检索叶子分块")
 
-        parent_chunk_store.upsert_documents(parent_docs)
+        await parent_chunk_store.aupsert_documents(parent_docs)
         milvus_writer.write_documents(leaf_docs)
 
         return DocumentUploadResponse(
@@ -480,7 +482,7 @@ async def upload_document(file: UploadFile = File(...), _: User = Depends(requir
             chunks_processed=len(leaf_docs),
             message=(
                 f"成功上传并处理 {filename}，叶子分块 {len(leaf_docs)} 个，"
-                f"父级分块 {len(parent_docs)} 个（存入 PostgreSQL）"
+                f"父级分块 {len(parent_docs)} 个（存入 MySQL）"
             ),
         )
     except HTTPException:
@@ -498,7 +500,7 @@ async def delete_document(filename: str, _: User = Depends(require_admin)):
         delete_expr = f'filename == "{filename}"'
         _remove_bm25_stats_for_filename(filename)
         result = milvus_manager.delete(delete_expr)
-        parent_chunk_store.delete_by_filename(filename)
+        await parent_chunk_store.adelete_by_filename(filename)
 
         return DocumentDeleteResponse(
             filename=filename,
