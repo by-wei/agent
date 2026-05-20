@@ -21,7 +21,7 @@ uv sync
 # 运行服务
 uv run python backend/app.py
 # 或
-uv run uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
+uv run uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ```bash
@@ -34,7 +34,7 @@ pip install -e .
 # 运行服务
 python backend/app.py
 # 或
-uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
+uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### 3) 创建 `.env` 文件
@@ -62,7 +62,7 @@ MILVUS_PORT=19530
 MILVUS_COLLECTION=embeddings_collection
 
 # ===== Database / Cache =====
-DATABASE_URL=postgresql+psycopg2://postgres:postgres@127.0.0.1:5432/langchain_app
+DATABASE_URL=mysql+asyncmy://账户:密码@127.0.0.1:3306/数据库名?charset=utf8mb4
 REDIS_URL=redis://127.0.0.1:6379/0
 
 # ===== Auth =====
@@ -83,7 +83,7 @@ AMAP_API_KEY=your_amap_api_key
 
 ### 4) Docker 部署（数据库 + 缓存 + 向量库）
 当前仓库的 `docker-compose.yml` 同时承载业务依赖与 Milvus 依赖：
-- 业务依赖：`postgres`、`redis`
+- 业务依赖：`mysql`、`redis`
 - 向量依赖：`etcd`、`minio`、`standalone`、`attu`
 
 ```bash
@@ -98,7 +98,7 @@ docker compose logs -f standalone
 ```
 
 端口说明：
-- PostgreSQL：`5432`
+- MySQL：`3306`
 - Redis：`6379`
 - Milvus：`19530`
 - Milvus 健康检查：`9091`
@@ -120,9 +120,9 @@ uv run uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
 ## 项目概览
 - **核心能力**：
   - LangChain Agent + 自定义工具。
-  - 文档上传后执行三级滑动窗口分块，叶子分块向量化写入 Milvus，父级分块写入 PostgreSQL。
+  - 文档上传后执行三级滑动窗口分块，叶子分块向量化写入 Milvus，父级分块写入 MySQL。
   - 用户注册/登录、JWT 鉴权、基于角色的 RBAC 权限控制（admin/user）。
-  - 会话记忆与摘要，聊天与历史记录落地 PostgreSQL，并引入 Redis 缓存热点会话与父文档。
+  - 会话记忆与摘要，聊天与历史记录落地 MySQL，并引入 Redis 缓存热点会话与父文档。
 - **运行形态**：FastAPI 后端 + 纯前端（Vue 3 CDN 单页）+ Milvus 向量库。
 
 ## 关键创新点
@@ -196,8 +196,8 @@ uv run uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
 
 2. 数据库建模与持久化迁移
 - 使用 SQLAlchemy 建立核心模型：`User`、`ChatSession`、`ChatMessage`、`ParentChunk`。
-- 聊天历史由本地 JSON 迁移到 PostgreSQL。
-- 父级分块文档（L1/L2）由本地 JSON 迁移到 PostgreSQL。
+- 聊天历史由本地 JSON 迁移到 MySQL。
+- 父级分块文档（L1/L2）由本地 JSON 迁移到 MySQL。
 
 3. Redis 缓存策略
 - 会话消息缓存：按 `user + session` 维度缓存消息列表。
@@ -221,7 +221,7 @@ uv run uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
   - [tools.py](backend/tools.py)：天气查询、知识库检索工具。
   - [embedding.py](backend/embedding.py)：本地 HuggingFace 稠密向量（默认 `BAAI/bge-m3`）+ BM25 稀疏向量；BM25 状态持久化与增量更新。
   - [document_loader.py](backend/document_loader.py)：PDF/Word 加载与分片。
-  - [parent_chunk_store.py](backend/parent_chunk_store.py)：父级分块仓储（PostgreSQL + Redis，用于 Auto-merging 回取父块）。
+  - [parent_chunk_store.py](backend/parent_chunk_store.py)：父级分块仓储（MySQL + Redis，用于 Auto-merging 回取父块）。
   - [milvus_writer.py](backend/milvus_writer.py)：向量写入（稠密+稀疏）。
   - [milvus_client.py](backend/milvus_client.py)：Milvus 集合定义、混合检索；`query_all` 分页查询（单次 `query` 的 `limit` 受服务端上限约束，删除前拉全量 chunk 文本时使用）。
   - [schemas.py](backend/schemas.py)：Pydantic 请求/响应模型。
@@ -243,7 +243,7 @@ uv run uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
 4. 若命中知识库工具，进入 `rag_pipeline.py` 执行检索工作流，各阶段通过 `emit_rag_step()` 实时推送到前端。
 5. 检索结果与 RAG Trace 一起返回，Agent 流式生成最终回答（逐 token 推送）。
 6. 前端 ReadableStream 逐块解析 SSE，打字机效果实时渲染。
-7. 同时消息持久化到 PostgreSQL，并通过 Redis 缓存加速历史会话回放。
+7. 同时消息持久化到 MySQL，并通过 Redis 缓存加速历史会话回放。
 
 ### 2) RAG 全链路（重点）
 1. **初次召回**：`retrieve_initial`
@@ -282,13 +282,13 @@ uv run uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
 - **注意**：`data/` 默认被 `.gitignore` 忽略，状态文件通常不落库；若 Milvus 已有数据但状态文件缺失，需清空重导或自行重建统计。
 
 ### 5) 会话记忆链路
-1. 每轮问答按当前登录用户 + `session_id` 写入 PostgreSQL。
+1. 每轮问答按当前登录用户 + `session_id` 写入 MySQL。
 2. 当消息过长时触发摘要压缩，保留长期上下文。
 3. Redis 缓存会话列表与会话消息，减少高频读取数据库压力。
 4. 前端可通过会话接口读取、删除当前用户自己的历史对话。
 
 ## 技术栈
-- 后端：FastAPI、LangChain Agents、Pydantic、Uvicorn、SQLAlchemy、PostgreSQL、Redis。
+- 后端：FastAPI、LangChain Agents、Pydantic、Uvicorn、SQLAlchemy、MySQL、Redis。
 - 向量与检索：Milvus（HNSW 稠密索引 + SPARSE_INVERTED_INDEX 稀疏索引）、RRF 融合、Jina Rerank 精排。
 - 嵌入与稀疏：`langchain_huggingface` 本地稠密向量（默认 `BAAI/bge-m3`）；中英混合规则分词 + BM25 手写稀疏向量，统计持久化至 `bm25_state.json`。
 - 前端：Vue 3 (CDN)、marked、highlight.js、纯静态部署。
@@ -488,8 +488,8 @@ StreamingResponse(
 
 ### 2026-03-21 后端服务建设升级（认证 + 数据库 + 缓存）
 - 新增认证与权限模块：注册、登录、JWT、管理员权限控制。
-- 聊天历史从本地 JSON 迁移到 PostgreSQL，按用户隔离会话数据。
-- 父级分块存储从本地 JSON 迁移到 PostgreSQL。
+- 聊天历史从本地 JSON 迁移到 MySQL，按用户隔离会话数据。
+- 父级分块存储从本地 JSON 迁移到 MySQL。
 - 引入 Redis 缓存会话与父文档，提高读取性能并降低数据库压力。
 - API 升级为 Token 驱动，移除前端直接传 `user_id` 的历史模式。
 - 文档管理接口收敛到管理员角色，避免普通用户误操作知识库。
