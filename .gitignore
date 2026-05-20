@@ -5,8 +5,7 @@ build/
 dist/
 wheels/
 *.egg-info
-.idea
-.uv-cache
+
 
 # Virtual environments
 .venv
@@ -22,4 +21,5 @@ data/
 
 # test
 tests/
-#项目说明手册.md项目说明文档.md
+.idea
+.uv-cache

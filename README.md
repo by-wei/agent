@@ -1,5 +1,5 @@
 # 项目说明
-This article is based on the supermew project by another blogger, icey1287. The original author is icey1287
+**This article is based on the supermew project by another blogger, icey1287. The original author is icey1287**
 
 # SuperMew 启动步骤
 目前改动之处：将数据库PostgreSQL更换成MySQL
