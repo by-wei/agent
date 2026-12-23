@@ -1,0 +1,192 @@
+[
+  {
+    "id": "q001",
+    "question": "机器人首次连接 WiFi 时，手机和机器人应使用什么频段的网络，还要检查哪些连接条件？",
+    "query_type": "direct_lookup",
+    "difficulty": "easy",
+    "answerable": true,
+    "relevant_chunk_ids": ["故障排除.txt::p0::l3::1"],
+    "reference_answer": "手机与机器人应连接同一个 2.4G 网络，同时核对 WiFi 密码是否正确，以及机器人 WiFi 模块是否被遮挡。",
+    "evidence_groups": [
+      {
+        "issue_number": 3,
+        "chunk_ids": ["故障排除.txt::p0::l3::1"],
+        "quote": "3. 故障现象：机器人无法连接WiFi；检测：确认手机与机器人连同一2.4G网络，WiFi密码是否正确，机器人WiFi模块是否被遮挡；修复：重启路由器和机器人，重新输入WiFi密码，擦拭WiFi模块区域灰尘。"
+      }
+    ]
+  },
+  {
+    "id": "q002",
+    "question": "尘盒已经扣回机器里了，它却还说没装尘盒，应该查哪里、怎么处理？",
+    "query_type": "paraphrase",
+    "difficulty": "medium",
+    "answerable": true,
+    "relevant_chunk_ids": ["故障排除.txt::p0::l3::13"],
+    "reference_answer": "检查尘盒是否安装到位，以及尘盒感应传感器是否有灰尘；重新安装并扣紧尘盒，擦拭感应传感器。",
+    "evidence_groups": [
+      {
+        "issue_number": 27,
+        "chunk_ids": ["故障排除.txt::p0::l3::13"],
+        "quote": "27. 故障现象：尘盒安装后仍报警“尘盒未安装”；检测：尘盒是否安装到位，尘盒感应传感器是否有灰尘；修复：重新安装尘盒并扣紧，擦拭感应传感器。"
+      }
+    ]
+  },
+  {
+    "id": "q003",
+    "question": "明明预约了打扫，到点机器却不启动，应该核对哪些设置和设备状态？",
+    "query_type": "paraphrase",
+    "difficulty": "medium",
+    "answerable": true,
+    "relevant_chunk_ids": ["故障排除.txt::p0::l3::41"],
+    "reference_answer": "核对定时时间是否正确、WiFi 是否正常、机器人是否开机；校准时间，确保网络连接，并保持机器人开机。",
+    "evidence_groups": [
+      {
+        "issue_number": 84,
+        "chunk_ids": ["故障排除.txt::p0::l3::41"],
+        "quote": "84. 故障现象：机器人无法执行定时清扫任务；检测：是否设置正确时间，WiFi是否正常，机器人是否开机；修复：校准时间，确保网络连接，保持机器人开机状态。"
+      }
+    ]
+  },
+  {
+    "id": "q004",
+    "question": "机器人无法识别中文名称的 WiFi，应该检查什么，网络名称可以怎样调整？",
+    "query_type": "direct_lookup",
+    "difficulty": "easy",
+    "answerable": true,
+    "relevant_chunk_ids": ["故障排除.txt::p0::l3::75"],
+    "reference_answer": "检查 WiFi 名称是否含特殊字符，以及机器人是否支持中文 WiFi；将 WiFi 名称修改为英文或数字后重新连接。",
+    "evidence_groups": [
+      {
+        "issue_number": 158,
+        "chunk_ids": ["故障排除.txt::p0::l3::75"],
+        "quote": "158. 故障现象：机器人无法识别WiFi名称（中文名称）；检测：WiFi名称是否含特殊字符，机器人是否支持中文WiFi；修复：修改WiFi名称为英文/数字，重新连接。"
+      }
+    ]
+  },
+  {
+    "id": "q005",
+    "question": "滚刷一转起来就咔咔响，应该检查哪些部位，并分别怎样处理？",
+    "query_type": "paraphrase",
+    "difficulty": "medium",
+    "answerable": true,
+    "relevant_chunk_ids": [
+      "故障排除.txt::p0::l3::25",
+      "故障排除.txt::p0::l3::26",
+      "故障排除.txt::p0::l3::27"
+    ],
+    "reference_answer": "检查主刷是否夹杂硬物、滚刷轴承是否卡顿、主刷胶条是否磨损；对应清理硬物、润滑轴承、更换磨损胶条。",
+    "evidence_groups": [
+      {
+        "issue_number": 48,
+        "chunk_ids": [
+          "故障排除.txt::p0::l3::25",
+          "故障排除.txt::p0::l3::26",
+          "故障排除.txt::p0::l3::27"
+        ],
+        "quote": "48. 故障现象：主刷旋转时发出“咔咔”异响；检测：主刷是否夹杂硬物，滚刷轴承是否卡顿，主刷胶条是否磨损；修复：清理硬物，润滑轴承，更换磨损胶条。"
+      }
+    ]
+  },
+  {
+    "id": "q006",
+    "question": "把机器搬到复式住宅的另一层后，切不过去那一层的地图，应该怎么设置才能使用？",
+    "query_type": "paraphrase",
+    "difficulty": "medium",
+    "answerable": true,
+    "relevant_chunk_ids": ["故障排除.txt::p0::l3::39"],
+    "reference_answer": "确认机器人支持多楼层地图，并检查每层地图是否单独保存；为每层单独建图，手动切换对应地图后使用。",
+    "evidence_groups": [
+      {
+        "issue_number": 77,
+        "chunk_ids": ["故障排除.txt::p0::l3::39"],
+        "quote": "77. 故障现象：机器人无法在复式楼层切换地图；检测：是否支持多楼层地图，地图是否单独保存；修复：为每层单独建图，手动切换地图后使用。"
+      }
+    ]
+  },
+  {
+    "id": "q007",
+    "question": "拖地时出水量正常，但地面仍然干燥、没有拖地效果，应该重点检查和处理什么？",
+    "query_type": "direct_lookup",
+    "difficulty": "easy",
+    "answerable": true,
+    "relevant_chunk_ids": ["故障排除.txt::p0::l3::87"],
+    "reference_answer": "检查拖布是否未湿润，以及拖布是否堵塞出水管；湿润拖布，并清理拖布堵塞物。",
+    "evidence_groups": [
+      {
+        "issue_number": 186,
+        "chunk_ids": ["故障排除.txt::p0::l3::87"],
+        "quote": "186. 故障现象：拖地时出水量正常，但地面仍干燥，无拖地效果；检测：拖布是否未湿润，拖布是否堵塞出水管；修复：湿润拖布，清理拖布堵塞物。"
+      }
+    ]
+  },
+  {
+    "id": "q008",
+    "question": "机器人所有功能正常，但清扫后地面仍有细小灰尘，应该检查哪些项目并如何改善？",
+    "query_type": "direct_lookup",
+    "difficulty": "easy",
+    "answerable": true,
+    "relevant_chunk_ids": ["故障排除.txt::p0::l3::93"],
+    "reference_answer": "检查滤网是否过脏、吸力是否不足、是否开启精扫模式；清洗或更换滤网，调大吸力，并开启精扫模式。",
+    "evidence_groups": [
+      {
+        "issue_number": 200,
+        "chunk_ids": ["故障排除.txt::p0::l3::93"],
+        "quote": "200. 故障现象：所有功能正常，但清扫后地面仍有细小灰尘；检测：滤网是否过脏，吸力是否不足，是否开启精扫模式；修复：清洗/更换滤网，调大吸力，开启精扫模式。"
+      }
+    ]
+  },
+  {
+    "id": "q009",
+    "question": "拖地完全不出水，以及出水量忽大忽小，这两种情况分别应该检查哪些问题、如何处理？",
+    "query_type": "multi_evidence",
+    "difficulty": "hard",
+    "answerable": true,
+    "relevant_chunk_ids": [
+      "故障排除.txt::p0::l3::8",
+      "故障排除.txt::p0::l3::40"
+    ],
+    "reference_answer": "完全不出水时，检查水箱是否有水、出水量是否调至最低、出水管是否堵塞，对应加水、调高出水量、疏通出水管。出水量忽大忽小时，检查出水管是否堵塞、水位是否过低、出水阀是否卡顿，对应疏通管道、加水、清理出水阀杂物。",
+    "evidence_groups": [
+      {
+        "issue_number": 16,
+        "chunk_ids": ["故障排除.txt::p0::l3::8"],
+        "quote": "16. 故障现象：拖地不出水；检测：水箱是否有水，出水量是否调至最低，出水管是否堵塞；修复：加注清水，调高出水量，用牙签轻轻疏通出水管。"
+      },
+      {
+        "issue_number": 78,
+        "chunk_ids": ["故障排除.txt::p0::l3::40"],
+        "quote": "78. 故障现象：拖地时出水量忽大忽小；检测：出水管是否堵塞，水箱水位是否过低，出水阀是否卡顿；修复：疏通出水管，加注清水，清理出水阀杂物。"
+      }
+    ]
+  },
+  {
+    "id": "q010",
+    "question": "机器人重启后地图丢失，以及 APP 删不掉旧地图，这两种情况分别应该检查什么、如何处理？",
+    "query_type": "multi_evidence",
+    "difficulty": "hard",
+    "answerable": true,
+    "relevant_chunk_ids": [
+      "故障排除.txt::p0::l3::18",
+      "故障排除.txt::p0::l3::19",
+      "故障排除.txt::p0::l3::20",
+      "故障排除.txt::p0::l3::50"
+    ],
+    "reference_answer": "重启后地图丢失时，检查是否恢复出厂设置、WiFi 是否断开、存储模块是否故障；重新建图，保持 WiFi 连接，并联系售后检测存储模块。APP 无法删除旧地图时，检查地图是否被锁定、APP 是否卡顿、机器人是否在线；解锁地图，重启 APP，确保机器人在线后删除。",
+    "evidence_groups": [
+      {
+        "issue_number": 37,
+        "chunk_ids": [
+          "故障排除.txt::p0::l3::18",
+          "故障排除.txt::p0::l3::19",
+          "故障排除.txt::p0::l3::20"
+        ],
+        "quote": "37. 故障现象：机器人重启后丢失地图；检测：是否恢复出厂设置，WiFi是否断开，机器人存储模块是否故障；修复：重新建图，保持WiFi连接，联系售后检测存储模块。"
+      },
+      {
+        "issue_number": 102,
+        "chunk_ids": ["故障排除.txt::p0::l3::50"],
+        "quote": "102. 故障现象：APP无法删除旧地图；检测：地图是否被锁定，APP是否卡顿，机器人是否在线；修复：解锁地图，重启APP，确保机器人在线后删除。"
+      }
+    ]
+  }
+]

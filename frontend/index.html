@@ -1,27 +1,30 @@
 <!DOCTYPE html>
+<!-- 文件用途：定义聊天助手的登录、会话、知识库和文档管理页面，交互由脚本驱动。 -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>喵喵智能助手</title>
-    <link rel="stylesheet" href="style.css">
-    <!-- Fonts -->
+    <link rel="stylesheet" href="style.css?v=20260528-layout-fix">
+    <!-- 页面字体 -->
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Zcool+KuaiLe&display=swap" rel="stylesheet">
-    <!-- Icons -->
+    <!-- 通用图标字体 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Markdown Parser -->
+    <!-- 回答正文的标记文本解析器 -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <!-- Syntax Highlighting -->
+    <!-- 代码块语法高亮 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-light.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <!-- Vue 3 -->
+    <script src="vendor/purify.min.js"></script>
+    <!-- 页面响应式框架 -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
-    <div id="app" class="app-wrapper">
+    <div id="app">
+    <div :class="['app-wrapper', { 'auth-wrapper': !isAuthenticated }]">
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
+        <!-- 导航侧栏 -->
+        <aside v-if="isAuthenticated" class="sidebar">
             <div class="sidebar-header">
                 <div class="logo-icon">🐱</div>
                 <h2>喵喵助手</h2>
@@ -33,7 +36,7 @@
                 <button @click="handleHistory" :class="['nav-btn', {active: activeNav === 'history'}]">
                     <i class="fas fa-history"></i> 历史记录
                 </button>
-                <button v-if="isAdmin" @click="handleSettings" :class="['nav-btn', {active: activeNav === 'settings'}]">
+                <button v-if="canManageDocuments" @click="handleSettings" :class="['nav-btn', {active: activeNav === 'settings'}]">
                     <i class="fas fa-cog"></i> 设置
                 </button>
             </nav>
@@ -51,11 +54,22 @@
             </div>
         </aside>
 
-        <!-- Main Chat Area -->
-        <main class="main-content">
-            <div v-if="!isAuthenticated" class="auth-panel">
+        <!-- 聊天主面板与认证入口 -->
+        <main :class="['main-content', { 'auth-main': !isAuthenticated }]">
+            <nav v-if="isAuthenticated" class="mobile-nav" aria-label="主导航">
+                <button @click="handleNewChat">新建会话</button>
+                <button @click="handleHistory">历史记录</button>
+                <button v-if="canManageDocuments" @click="handleSettings">文档管理</button>
+                <button @click="handleLogout">退出登录</button>
+            </nav>
+            <p v-if="!authReady" class="auth-restoring">正在恢复登录状态…</p>
+            <div v-if="!isAuthenticated && authReady" class="auth-panel">
+                <div class="auth-logo">
+                    <div class="logo-icon">🐱</div>
+                    <h1>欢迎来到喵喵助手</h1>
+                </div>
                 <h2>{{ authMode === 'login' ? '登录 SuperMew' : '注册 SuperMew' }}</h2>
-                <p>登录后即可使用聊天和历史记录；管理员可管理文档知识库。</p>
+                <p>{{ authMode === 'login' ? '欢迎回来，登录后以使用 SuperMew。' : '创建账号后可直接使用喵喵助手哦！' }}</p>
                 <div class="auth-form">
                     <input v-model="authForm.username" type="text" placeholder="用户名" />
                     <input v-model="authForm.password" type="password" placeholder="密码" />
@@ -73,13 +87,29 @@
                 </div>
             </div>
 
-            <!-- Settings Panel -->
+            <section v-if="isAuthenticated" class="knowledge-controls">
+                <label>当前知识库 <select v-model="selectedKnowledgeBaseId" @change="changeKnowledgeBase" :disabled="isLoading || isUploading">
+                    <option v-for="kb in knowledgeBases" :key="kb.id" :value="kb.id">{{ kb.name }}{{ kb.visibility === 'private' ? '（私有）' : '' }}</option>
+                </select></label>
+                <label><input type="checkbox" v-model="webResearch" :disabled="!webAvailable || isLoading" /> 联网研究</label>
+                <small v-if="!webAvailable">联网研究未启用</small>
+                <small v-if="!knowledgeBases.length">暂无可检索的知识库，请联系管理员授权。</small>
+                <div v-if="isAdmin" class="knowledge-create"><input v-model="knowledgeBaseName" placeholder="新建知识库名称" maxlength="150" /><button @click="createKnowledgeBase" :disabled="isLoading || isUploading">创建知识库</button></div>
+            </section>
+            <!-- 知识库、成员授权与文档管理设置面板 -->
             <div v-if="isAuthenticated && activeNav === 'settings'" class="settings-panel">
                 <div class="settings-header">
                     <h2><i class="fas fa-cog"></i> 文档管理</h2>
                     <p>上传文档进行向量化处理，支持 PDF 和 Word 、Excel 、Txt 格式</p>
                 </div>
 
+                <div v-if="selectedKnowledgeBase?.can_manage" class="knowledge-members">
+                    <h3>知识库成员授权</h3>
+                    <input v-model="memberUsername" placeholder="已注册用户名" maxlength="100" />
+                    <span>授权用户检索本知识库</span>
+                    <button @click="updateMember(false)">授权</button><button @click="updateMember(true)">撤销授权</button>
+                    <p v-for="member in members" :key="member.username">{{ member.username }} · 可检索</p>
+                </div>
                 <div class="upload-section">
                     <h3><i class="fas fa-upload"></i> 上传文档</h3>
                     <div class="upload-area">
@@ -87,7 +117,7 @@
                             type="file" 
                             ref="fileInput" 
                             @change="handleFileSelect"
-                            accept=".pdf,.doc,.docx,.xls,.xlsx"
+                            accept=".pdf,.docx,.xls,.xlsx,.txt"
                             style="display: none"
                         />
                         <button @click="$refs.fileInput.click()" class="upload-btn">
@@ -159,6 +189,8 @@
                                             <div class="document-meta">
                                                 <span>{{ doc.file_type }}</span>
                                                 <span>{{ doc.chunk_count }} 个文本片段</span>
+                                                <span v-if="doc.version_number">v{{ doc.version_number }}</span>
+                                                <button v-if="doc.document_id" @click="toggleVersions(doc)">版本记录</button>
                                             </div>
                                         </div>
                                     </div>
@@ -172,6 +204,9 @@
                                     </button>
                                 </div>
 
+                                <ul v-if="documentVersions[doc.document_id]" class="version-history">
+                                    <li v-for="version in documentVersions[doc.document_id]" :key="version.id">v{{ version.version_number }} · {{ versionLabel(version.status) }}{{ version.current ? '（当前）' : '' }} · {{ version.chunk_count }} 个片段</li>
+                                </ul>
                                 <div
                                     v-if="deleteJobs[doc.filename]"
                                     class="upload-progress delete-progress"
@@ -205,7 +240,7 @@
                 </div>
             </div>
 
-            <!-- History Sidebar -->
+            <!-- 历史会话侧栏 -->
             <div v-if="isAuthenticated && showHistorySidebar" class="history-sidebar">
                 <div class="history-header">
                     <h3>历史会话</h3>
@@ -243,7 +278,7 @@
                 </div>
             </div>
 
-            <!-- Chat Area (hidden when settings is active) -->
+            <!-- 聊天视图，打开设置时隐藏 -->
             <div v-show="isAuthenticated && activeNav !== 'settings'" class="chat-area">
                 <header class="chat-header">
                     <div class="header-info">
@@ -251,7 +286,7 @@
                         <span>喵喵在线中...</span>
                     </div>
                     <div class="header-actions">
-                        <button class="icon-btn" title="更多"><i class="fas fa-ellipsis-h"></i></button>
+                        <button class="icon-btn" title="历史记录" @click="handleHistory"><i class="fas fa-history"></i></button>
                     </div>
                 </header>
 
@@ -262,7 +297,7 @@
                     <p>我可以帮你写代码、回答问题，或者只是陪你聊天~ 喵！</p>
                 </div>
                 
-                <!-- Messages -->
+                <!-- 按消息状态渲染用户输入、生成进度与助手回答 -->
                 <div v-for="(msg, index) in messages" :key="index" :class="['message', msg.isUser ? 'user-message' : 'bot-message']">
                     <!-- 思考动画（在气泡内部，RAG 步骤实时填入） -->
                     <div v-if="!msg.isUser && msg.isThinking && !msg.text" class="message-content thinking-content">
@@ -285,6 +320,9 @@
                     </div>
                     <!-- 正常回复内容 -->
                     <div v-else class="message-content" v-html="msg.isUser ? escapeHtml(msg.text) : parseMarkdown(msg.text)"></div>
+                    <div v-if="!msg.isUser && msg.generationStatus && msg.generationStatus !== 'completed'" class="generation-status" role="status">
+                        {{ generationLabel(msg.generationStatus) }}<span v-if="msg.generationError"> · {{ msg.generationError }}</span>
+                    </div>
                     <div v-if="!msg.isUser && msg.ragTrace" class="message-meta">
                         <details class="reasoning-details">
                             <summary>检索过程</summary>
@@ -411,10 +449,11 @@
                     </div>
                 </div>
                 
-                <!-- Loading Indicator -->
+                <!-- 消息加载状态提示 -->
             </div>
 
             <div class="input-area-wrapper">
+                <p v-if="replyConnectionMessage" class="generation-status" role="status">{{ replyConnectionMessage }}</p>
                 <div class="input-area">
                     <button class="attach-btn"><i class="fas fa-paperclip"></i></button>
                     <textarea 
@@ -437,10 +476,11 @@
                 <div class="footer-text">AI 生成的内容可能包含错误，请仔细甄别。</div>
             </div>
             </div>
-            <!-- End of Chat Area -->
+            <!-- 聊天视图结束 -->
         </main>
     </div>
+    </div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20260528-layout-fix"></script>
 </body>
 </html>

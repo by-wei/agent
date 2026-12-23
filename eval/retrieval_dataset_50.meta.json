@@ -1,0 +1,1168 @@
+{
+  "dataset": "eval/retrieval_dataset_50.json",
+  "dataset_sha256": "3eafb5d279fb29206b0ab741fd9cb3dbdb078e238241800600f8b5c72feab89f",
+  "question_count": 50,
+  "source_document": "tests/故障排除.txt",
+  "source_document_sha256": "a954122a615861d62c74909d84a2f3a61f157d9bf5affa3c5f8ecd28998b84ad",
+  "source_issue_count": 200,
+  "source_snapshot": "eval/chunks_snapshot.json",
+  "source_snapshot_sha256": "17b25d00b189a476a2ce731e65b91f8cc8c7561d2a9b397e20a4babcafa1804b",
+  "snapshot_chunk_count": 94,
+  "distinct_labeled_issues": 60,
+  "distinct_labeled_chunks": 55,
+  "fault_category_counts": {
+    "电源与充电": 5,
+    "网络与通信": 5,
+    "APP与控制": 5,
+    "地图与清扫规划": 5,
+    "移动与越障": 5,
+    "避障与传感": 5,
+    "吸尘与集尘": 5,
+    "主刷与边刷": 5,
+    "水箱与供水": 5,
+    "拖布与自清洁": 5
+  },
+  "query_type_counts": {
+    "direct_lookup": 10,
+    "paraphrase": 20,
+    "condition_disambiguation": 10,
+    "multi_evidence": 10
+  },
+  "difficulty_counts": {
+    "easy": 10,
+    "medium": 20,
+    "hard": 20
+  },
+  "gold_chunk_count_distribution": {
+    "1": 32,
+    "2": 13,
+    "3": 5
+  },
+  "selection_rules": [
+    "按十个功能类别均衡取样，每类五题；类别权重不代表实际用户的故障发生频率。",
+    "所有问题均由原文支持，适用于有答案的离线检索评测。",
+    "每类包含一道直接查询、两道口语改写、一道易混淆条件区分、一道需要两组独立证据的综合题。",
+    "六十条目标故障均不重复，且排除旧十题使用的故障条目；未根据检索或重排得分筛选本数据集。",
+    "每题的 relevant_chunk_ids 包含目标故障原文出现的全部叶子分块。",
+    "同一证据组内的多个分块是替代证据；双证据题需要每组至少命中一个。",
+    "难度是根据问法预设的标签，不代表已经测得的检索难度。",
+    "主数据文件保留三个字段；类别、证据原文与分组保存在本文件，避免主 JSON 冗长。"
+  ],
+  "pilot_excluded_issue_numbers": [
+    3,
+    16,
+    27,
+    37,
+    48,
+    77,
+    78,
+    84,
+    102,
+    158,
+    186,
+    200
+  ],
+  "metric_scope": {
+    "current_runner": "eval/run_retrieval_eval.py 可直接通过 --dataset 使用主文件；三个指标仍按 chunk_id 计算。",
+    "recall_unit": "unique chunk_id，重叠证据副本分别计数；本数据集不静默改变现有指标定义。",
+    "evidence_coverage": "本文件的 evidence_groups 记录独立证据，支持后续另行衡量证据组覆盖。",
+    "top3_gold_capacity": "本数据集每题最多标注三个 chunk_id，避免金标数量大于 K=3 导致 Recall 理论上限小于 1。",
+    "main_file_query_type": "主文件未包含 query_type；当前脚本会将分组显示为 unknown，整体三个指标不受影响。"
+  },
+  "validation": {
+    "all_gold_ids_exist": true,
+    "all_evidence_quotes_match_source_and_snapshot": true,
+    "all_exact_quote_occurrences_labeled": true,
+    "all_multi_evidence_groups_use_different_chunks": true,
+    "questions_unique": true,
+    "source_faults_unique": true,
+    "existing_runner_loads_all_50_questions": true,
+    "existing_evidence_validator_passes_all_50_questions": true
+  },
+  "annotations": [
+    {
+      "id": "r001",
+      "fault_category": "power_charging",
+      "fault_category_label": "电源与充电",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        11
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 11,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::4"
+          ],
+          "quote": "11. 故障现象：充电时指示灯闪烁，无法正常充电；检测：充电触点是否氧化、有灰尘，电源适配器是否故障，电池是否损坏；修复：用干布擦拭充电触点，更换适配电源适配器，电池损坏则更换。"
+        }
+      ]
+    },
+    {
+      "id": "r002",
+      "fault_category": "power_charging",
+      "fault_category_label": "电源与充电",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        51
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 51,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::27"
+          ],
+          "quote": "51. 故障现象：机器人工作时电量消耗过快，远超正常续航；检测：是否开启大吸力/高档出水量，电池是否老化，是否频繁回充；修复：调整参数，更换电池，优化回充路径。"
+        }
+      ]
+    },
+    {
+      "id": "r003",
+      "fault_category": "power_charging",
+      "fault_category_label": "电源与充电",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        173
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 173,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::82"
+          ],
+          "quote": "173. 故障现象：机器人无法在低温环境（＜5℃）开机工作；检测：电池是否低温保护，机身是否结冰；修复：移至室温环境静置30分钟，解冻后充电开机。"
+        }
+      ]
+    },
+    {
+      "id": "r004",
+      "fault_category": "power_charging",
+      "fault_category_label": "电源与充电",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        190
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 190,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::88",
+            "故障排除.txt::p0::l3::89"
+          ],
+          "quote": "190. 故障现象：机器人充电时指示灯正常，但电池充不满；检测：电池是否老化，充电适配器是否功率不足，是否有过充保护；修复：更换电池，使用原装适配器，校准电池。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        11,
+        38
+      ]
+    },
+    {
+      "id": "r005",
+      "fault_category": "power_charging",
+      "fault_category_label": "电源与充电",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        1,
+        151
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 1,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::0"
+          ],
+          "quote": "1. 故障现象：机器人开机无反应，指示灯不亮；检测：检查电源适配器是否插紧、电源线是否破损，电池是否安装到位；修复：更换完好电源线，重新插拔电池，确保充电座通电，若仍无反应联系售后检测主板。"
+        },
+        {
+          "issue_number": 151,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::71",
+            "故障排除.txt::p0::l3::72"
+          ],
+          "quote": "151. 故障现象：机器人无法开机，电池有电；检测：电源按键是否故障，主板是否短路，电机是否卡死；修复：检查电源按键，联系售后检测主板，清理电机杂物。"
+        }
+      ]
+    },
+    {
+      "id": "r006",
+      "fault_category": "network_communication",
+      "fault_category_label": "网络与通信",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        87
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 87,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::42",
+            "故障排除.txt::p0::l3::44"
+          ],
+          "quote": "87. 故障现象：机器人WiFi连接后频繁断开；检测：WiFi信号是否薄弱，机器人是否远离路由器，是否有信号干扰；修复：增强WiFi信号，移至路由器附近，避开干扰源。"
+        }
+      ]
+    },
+    {
+      "id": "r007",
+      "fault_category": "network_communication",
+      "fault_category_label": "网络与通信",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        137
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 137,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::64"
+          ],
+          "quote": "137. 故障现象：机器人工作时突然断网，无法恢复；检测：WiFi信号是否中断，机器人WiFi模块是否故障；修复：重启路由器，重启机器人，联系售后检测模块。"
+        }
+      ]
+    },
+    {
+      "id": "r008",
+      "fault_category": "network_communication",
+      "fault_category_label": "网络与通信",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        71
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 71,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::35"
+          ],
+          "quote": "71. 故障现象：机器人无法响应语音指令；检测：是否绑定语音助手，网络是否正常，语音模块是否故障；修复：重新绑定语音助手，检查网络，联系售后检测模块。"
+        }
+      ]
+    },
+    {
+      "id": "r009",
+      "fault_category": "network_communication",
+      "fault_category_label": "网络与通信",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        116
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 116,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::57"
+          ],
+          "quote": "116. 故障现象：机器人工作时受遥控器（其他设备）干扰，动作异常；检测：是否有同频率干扰源，机器人是否关闭红外接收；修复：避开干扰源，关闭不必要的红外接收功能。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        171
+      ]
+    },
+    {
+      "id": "r010",
+      "fault_category": "network_communication",
+      "fault_category_label": "网络与通信",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        42,
+        171
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 42,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::22",
+            "故障排除.txt::p0::l3::23"
+          ],
+          "quote": "42. 故障现象：WiFi模块故障报警；检测：WiFi信号是否稳定，机器人是否在信号覆盖范围，WiFi模块是否损坏；修复：重启路由器，移至信号强区域，更换WiFi模块。"
+        },
+        {
+          "issue_number": 171,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::81"
+          ],
+          "quote": "171. 故障现象：机器人工作时受蓝牙设备干扰，动作异常；检测：是否有近距离蓝牙设备，机器人是否关闭蓝牙干扰防护；修复：远离蓝牙设备，开启干扰防护功能。"
+        }
+      ]
+    },
+    {
+      "id": "r011",
+      "fault_category": "app_control",
+      "fault_category_label": "APP与控制",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        148
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 148,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::69"
+          ],
+          "quote": "148. 故障现象：APP无法共享设备给家人；检测：共享权限是否开启，家人账号是否正确，网络是否正常；修复：开启共享权限，核对账号，确保网络通畅。"
+        }
+      ]
+    },
+    {
+      "id": "r012",
+      "fault_category": "app_control",
+      "fault_category_label": "APP与控制",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        59
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 59,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::30"
+          ],
+          "quote": "59. 故障现象：APP无法查看清扫记录；检测：网络是否正常，机器人是否上传记录，APP是否为旧版本；修复：联网同步记录，更新APP，重启机器人。"
+        }
+      ]
+    },
+    {
+      "id": "r013",
+      "fault_category": "app_control",
+      "fault_category_label": "APP与控制",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        178
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 178,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::84"
+          ],
+          "quote": "178. 故障现象：APP无法设置清扫频次（如每日/每周）；检测：APP是否卡顿，机器人是否在线，是否开启定时功能；修复：重启APP，确保在线，开启定时功能后设置频次。"
+        }
+      ]
+    },
+    {
+      "id": "r014",
+      "fault_category": "app_control",
+      "fault_category_label": "APP与控制",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        111
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 111,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::53"
+          ],
+          "quote": "111. 故障现象：APP显示机器人在线，但无法发送指令；检测：网络是否卡顿，指令是否被拦截，机器人是否处于工作状态；修复：切换网络，关闭拦截软件，暂停机器人工作后重发指令。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        4
+      ]
+    },
+    {
+      "id": "r015",
+      "fault_category": "app_control",
+      "fault_category_label": "APP与控制",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        94,
+        133
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 94,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::46"
+          ],
+          "quote": "94. 故障现象：APP登录失败，无法绑定机器人；检测：账号密码是否正确，网络是否正常，机器人是否处于配网模式；修复：重置密码，检查网络，切换机器人配网模式。"
+        },
+        {
+          "issue_number": 133,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::63"
+          ],
+          "quote": "133. 故障现象：APP无法同步机器人状态（如电量、清扫进度）；检测：网络是否正常，机器人是否在线，APP是否需要更新；修复：联网同步，重启机器人，更新APP。"
+        }
+      ]
+    },
+    {
+      "id": "r016",
+      "fault_category": "mapping_planning",
+      "fault_category_label": "地图与清扫规划",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        22
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 22,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::10"
+          ],
+          "quote": "22. 故障现象：分区清扫无法选择区域；检测：地图是否建图成功，APP是否卡顿，分区设置是否被删除；修复：重新建图，重启APP，重新设置分区。"
+        }
+      ]
+    },
+    {
+      "id": "r017",
+      "fault_category": "mapping_planning",
+      "fault_category_label": "地图与清扫规划",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        52
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 52,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::28"
+          ],
+          "quote": "52. 故障现象：手动移动机器人后，定位错乱；检测：是否重新建图，传感器是否被遮挡，是否开启定位校准功能；修复：开启定位校准，擦拭传感器，重新建图。"
+        }
+      ]
+    },
+    {
+      "id": "r018",
+      "fault_category": "mapping_planning",
+      "fault_category_label": "地图与清扫规划",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        193
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 193,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::90"
+          ],
+          "quote": "193. 故障现象：机器人工作时内存不足，无法建图；检测：是否存储过多旧地图，是否有缓存垃圾；修复：删除旧地图，清理机器人缓存。"
+        }
+      ]
+    },
+    {
+      "id": "r019",
+      "fault_category": "mapping_planning",
+      "fault_category_label": "地图与清扫规划",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        144
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 144,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::67",
+            "故障排除.txt::p0::l3::68"
+          ],
+          "quote": "144. 故障现象：机器人在阳光直射下工作时，建图错乱；检测：避障传感器是否受强光干扰，是否有反光物；修复：避开阳光直射，遮挡反光物，重新建图。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        13
+      ]
+    },
+    {
+      "id": "r020",
+      "fault_category": "mapping_planning",
+      "fault_category_label": "地图与清扫规划",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        21,
+        168
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 21,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::10"
+          ],
+          "quote": "21. 故障现象：机器人清扫路线混乱，无规律；检测：是否开启规划式清扫，地图是否完整，环境是否有新障碍物；修复：开启规划模式，重新建图，清理新障碍物。"
+        },
+        {
+          "issue_number": 168,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::79"
+          ],
+          "quote": "168. 故障现象：机器人工作时断连后，重新连接丢失清扫进度；检测：是否开启断点续扫功能，地图是否保存；修复：开启断点续扫，确保地图保存。"
+        }
+      ]
+    },
+    {
+      "id": "r021",
+      "fault_category": "motion_obstacles",
+      "fault_category_label": "移动与越障",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        128
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 128,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::61"
+          ],
+          "quote": "128. 故障现象：机器人无法跨越高度≤2cm的门槛；检测：驱动轮动力是否不足，门槛是否有杂物；修复：清理门槛杂物，联系售后检测驱动轮动力。"
+        }
+      ]
+    },
+    {
+      "id": "r022",
+      "fault_category": "motion_obstacles",
+      "fault_category_label": "移动与越障",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        69
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 69,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::35"
+          ],
+          "quote": "69. 故障现象：机器人在瓷砖地面打滑，无法正常移动；检测：驱动轮是否磨损，地面是否有水渍；修复：更换驱动轮，清理地面水渍。"
+        }
+      ]
+    },
+    {
+      "id": "r023",
+      "fault_category": "motion_obstacles",
+      "fault_category_label": "移动与越障",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        154
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 154,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::73"
+          ],
+          "quote": "154. 故障现象：机器人工作时万向轮不转，影响转向；检测：万向轮是否缠绕杂物，轴承是否生锈，是否磨损；修复：清理杂物，滴润滑油，更换磨损万向轮。"
+        }
+      ]
+    },
+    {
+      "id": "r024",
+      "fault_category": "motion_obstacles",
+      "fault_category_label": "移动与越障",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        181
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 181,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::85"
+          ],
+          "quote": "181. 故障现象：机器人工作时突然向一侧偏移，无法直线清扫；检测：驱动轮是否磨损不均，传感器是否被遮挡，地面是否不平；修复：更换驱动轮，擦拭传感器，在平整地面使用。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        72,
+        113
+      ]
+    },
+    {
+      "id": "r025",
+      "fault_category": "motion_obstacles",
+      "fault_category_label": "移动与越障",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        35,
+        185
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 35,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::17"
+          ],
+          "quote": "35. 故障现象：机器人无法跨越地毯；检测：地毯是否过厚，机器人是否开启地毯增压功能，驱动轮是否打滑；修复：开启地毯增压，清理地毯表面杂物，更换驱动轮防滑贴。"
+        },
+        {
+          "issue_number": 185,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::86"
+          ],
+          "quote": "185. 故障现象：机器人工作时被地毯边缘卡住，无法脱离；检测：地毯边缘是否卷起，机器人是否开启地毯模式；修复：抚平地毯边缘，关闭地毯模式，手动辅助脱离。"
+        }
+      ]
+    },
+    {
+      "id": "r026",
+      "fault_category": "sensing_avoidance",
+      "fault_category_label": "避障与传感",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        5
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 5,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::1"
+          ],
+          "quote": "5. 故障现象：机器人清扫时频繁碰撞家具；检测：避障摄像头/传感器是否有灰尘、水渍，防撞条是否卡顿；修复：用干布擦拭避障组件，轻按防撞条确认回弹正常，清理周围障碍物。"
+        }
+      ]
+    },
+    {
+      "id": "r027",
+      "fault_category": "sensing_avoidance",
+      "fault_category_label": "避障与传感",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        20
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 20,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::9"
+          ],
+          "quote": "20. 故障现象：防跌落功能失效，有坠楼风险；检测：底部防跌落传感器是否有灰尘，传感器是否损坏；修复：擦拭传感器，放在平整地面测试，损坏则联系售后更换。"
+        }
+      ]
+    },
+    {
+      "id": "r028",
+      "fault_category": "sensing_avoidance",
+      "fault_category_label": "避障与传感",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        49
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 49,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::26",
+            "故障排除.txt::p0::l3::27"
+          ],
+          "quote": "49. 故障现象：机器人无法识别新添加的家具，碰撞家具；检测：避障传感器是否校准，家具是否为浅色/反光材质；修复：重新校准避障传感器，遮挡家具反光部位。"
+        }
+      ]
+    },
+    {
+      "id": "r029",
+      "fault_category": "sensing_avoidance",
+      "fault_category_label": "避障与传感",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        105
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 105,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::50"
+          ],
+          "quote": "105. 故障现象：避障传感器误判，避开无障碍物区域；检测：传感器是否有灰尘，是否校准，环境光线是否过强；修复：擦拭传感器，重新校准，避开强光环境。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        5
+      ]
+    },
+    {
+      "id": "r030",
+      "fault_category": "sensing_avoidance",
+      "fault_category_label": "避障与传感",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        131,
+        156
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 131,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::62"
+          ],
+          "quote": "131. 故障现象：机器人工作时碰撞后无法恢复正常清扫；检测：防撞条是否卡住，传感器是否误判，是否开启碰撞后暂停功能；修复：复位防撞条，擦拭传感器，关闭碰撞暂停功能。"
+        },
+        {
+          "issue_number": 156,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::74",
+            "故障排除.txt::p0::l3::75"
+          ],
+          "quote": "156. 故障现象：机器人工作时碰撞后改变清扫方向，漏扫区域；检测：是否开启碰撞后复位功能，避障传感器是否正常；修复：开启复位功能，擦拭传感器。"
+        }
+      ]
+    },
+    {
+      "id": "r031",
+      "fault_category": "suction_dust",
+      "fault_category_label": "吸尘与集尘",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        7
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 7,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::3"
+          ],
+          "quote": "7. 故障现象：吸力明显下降；检测：尘盒、滤网、风道是否堵塞，主刷是否缠绕杂物，吸口是否被遮挡；修复：逐一清理堵塞部位，剪断主刷缠绕毛发，检查吸口无异物。"
+        }
+      ]
+    },
+    {
+      "id": "r032",
+      "fault_category": "suction_dust",
+      "fault_category_label": "吸尘与集尘",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        56
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 56,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::29"
+          ],
+          "quote": "56. 故障现象：机器人清扫时将杂物推来推去，吸不进去；检测：吸力是否过低，吸口是否堵塞，主刷是否磨损；修复：调大吸力，清理吸口，更换主刷。"
+        }
+      ]
+    },
+    {
+      "id": "r033",
+      "fault_category": "suction_dust",
+      "fault_category_label": "吸尘与集尘",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        106
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 106,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::51",
+            "故障排除.txt::p0::l3::52"
+          ],
+          "quote": "106. 故障现象：集尘座出风口堵塞，集尘效率下降；检测：出风口是否有毛发、杂物，滤网是否堵塞；修复：清理出风口杂物，清洗滤网。"
+        }
+      ]
+    },
+    {
+      "id": "r034",
+      "fault_category": "suction_dust",
+      "fault_category_label": "吸尘与集尘",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        34
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 34,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::17"
+          ],
+          "quote": "34. 故障现象：APP显示清扫完成，但地面仍脏污；检测：是否设置错误清扫模式，吸力、出水量是否不足，机器人是否漏扫；修复：调整清扫模式和参数，重新清扫漏扫区域。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        99,
+        200
+      ]
+    },
+    {
+      "id": "r035",
+      "fault_category": "suction_dust",
+      "fault_category_label": "吸尘与集尘",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        32,
+        129
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 32,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::16"
+          ],
+          "quote": "32. 故障现象：集尘功能失效（集尘款）；检测：集尘袋是否安装到位，集尘通道是否堵塞，集尘电机是否工作；修复：重新安装集尘袋，疏通集尘通道，检测集尘电机。"
+        },
+        {
+          "issue_number": 129,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::62"
+          ],
+          "quote": "129. 故障现象：尘盒安装后漏灰，污染机身；检测：尘盒密封圈是否老化，安装是否到位；修复：更换密封圈，重新安装尘盒，确保密封严实。"
+        }
+      ]
+    },
+    {
+      "id": "r036",
+      "fault_category": "brush_components",
+      "fault_category_label": "主刷与边刷",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        8
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 8,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::3"
+          ],
+          "quote": "8. 故障现象：主刷不旋转；检测：主刷是否被异物卡死，电机线路是否松动，主刷电机是否故障；修复：清理主刷杂物，重新安装主刷，若仍不转联系售后检测电机。"
+        }
+      ]
+    },
+    {
+      "id": "r037",
+      "fault_category": "brush_components",
+      "fault_category_label": "主刷与边刷",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        9
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 9,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::4"
+          ],
+          "quote": "9. 故障现象：边刷不旋转；检测：边刷是否安装到位，转轴是否缠绕毛发，边刷电机是否异常；修复：重新安装边刷，清理转轴杂物，电机异响则更换边刷电机。"
+        }
+      ]
+    },
+    {
+      "id": "r038",
+      "fault_category": "brush_components",
+      "fault_category_label": "主刷与边刷",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        141
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 141,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::66"
+          ],
+          "quote": "141. 故障现象：主刷无法拆卸，卡死在滚刷仓；检测：是否有杂物卡住，卡扣是否断裂，是否长期未拆卸清理；修复：清理杂物，更换断裂卡扣，滴润滑油后尝试拆卸。"
+        }
+      ]
+    },
+    {
+      "id": "r039",
+      "fault_category": "brush_components",
+      "fault_category_label": "主刷与边刷",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        177
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 177,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::83",
+            "故障排除.txt::p0::l3::84"
+          ],
+          "quote": "177. 故障现象：机器人工作时电机轴承异响，吸力正常；检测：轴承是否生锈，是否缺油；修复：滴专用润滑油，无法缓解则更换电机。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        82,
+        31
+      ]
+    },
+    {
+      "id": "r040",
+      "fault_category": "brush_components",
+      "fault_category_label": "主刷与边刷",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        76,
+        149
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 76,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::38",
+            "故障排除.txt::p0::l3::39"
+          ],
+          "quote": "76. 故障现象：主刷胶条脱落，影响清扫效果；检测：胶条是否老化，安装是否到位；修复：重新粘贴胶条，老化则更换主刷。"
+        },
+        {
+          "issue_number": 149,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::69"
+          ],
+          "quote": "149. 故障现象：边刷电机工作时发出“嗡嗡”声，不旋转；检测：电机是否卡顿，线路是否松动，电机是否烧毁；修复：清理电机杂物，检查线路，更换烧毁电机。"
+        }
+      ]
+    },
+    {
+      "id": "r041",
+      "fault_category": "water_supply",
+      "fault_category_label": "水箱与供水",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        15
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 15,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::7"
+          ],
+          "quote": "15. 故障现象：拖地时水箱漏水；检测：水箱盖是否拧紧，密封圈是否老化、脱落，出水管是否堵塞；修复：拧紧水箱盖，更换老化密封圈，疏通出水管。"
+        }
+      ]
+    },
+    {
+      "id": "r042",
+      "fault_category": "water_supply",
+      "fault_category_label": "水箱与供水",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        63
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 63,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::31",
+            "故障排除.txt::p0::l3::32"
+          ],
+          "quote": "63. 故障现象：拖地时水箱内出现水垢，堵塞管道；检测：是否使用自来水加注，水箱是否长期未清理；修复：用柠檬酸溶液浸泡水箱除垢，改用纯净水加注。"
+        }
+      ]
+    },
+    {
+      "id": "r043",
+      "fault_category": "water_supply",
+      "fault_category_label": "水箱与供水",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        108
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 108,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::52"
+          ],
+          "quote": "108. 故障现象：拖地时水箱水位下降过快，与清扫面积不符；检测：是否有漏水，出水量是否调至高档；修复：检查水箱漏水点，调小出水量。"
+        }
+      ]
+    },
+    {
+      "id": "r044",
+      "fault_category": "water_supply",
+      "fault_category_label": "水箱与供水",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        124
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 124,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::59"
+          ],
+          "quote": "124. 故障现象：拖地时出水管漏水，而非水箱；检测：出水管是否破损，接口是否松动；修复：更换出水管，拧紧接口。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        15,
+        160
+      ]
+    },
+    {
+      "id": "r045",
+      "fault_category": "water_supply",
+      "fault_category_label": "水箱与供水",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        153,
+        182
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 153,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::73"
+          ],
+          "quote": "153. 故障现象：拖地时水箱内清水变浑浊过快；检测：地面是否过脏，拖布是否未清洗，是否有污水回流；修复：提前清理地面，清洗拖布，检查污水回流问题。"
+        },
+        {
+          "issue_number": 182,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::85",
+            "故障排除.txt::p0::l3::86"
+          ],
+          "quote": "182. 故障现象：拖地时水箱内出现异味，污染清洁液；检测：水箱是否长期未清理，清洁液是否过期；修复：清洗水箱，更换新清洁液。"
+        }
+      ]
+    },
+    {
+      "id": "r046",
+      "fault_category": "mop_self_cleaning",
+      "fault_category_label": "拖布与自清洁",
+      "query_type": "direct_lookup",
+      "difficulty": "easy",
+      "source_issue_numbers": [
+        18
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 18,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::8",
+            "故障排除.txt::p0::l3::9"
+          ],
+          "quote": "18. 故障现象：自动洗拖布功能失效；检测：清洁仓是否有水，污水仓是否满溢，清洁刷是否堵塞；修复：加注清水，倾倒污水，清理清洁刷缠绕物。"
+        }
+      ]
+    },
+    {
+      "id": "r047",
+      "fault_category": "mop_self_cleaning",
+      "fault_category_label": "拖布与自清洁",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        57
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 57,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::29"
+          ],
+          "quote": "57. 故障现象：自动洗拖布后拖布仍脏污；检测：清洁仓是否有清洁液，清洁刷是否磨损，洗拖布次数是否不足；修复：添加清洁液，更换清洁刷，增加洗拖布次数。"
+        }
+      ]
+    },
+    {
+      "id": "r048",
+      "fault_category": "mop_self_cleaning",
+      "fault_category_label": "拖布与自清洁",
+      "query_type": "paraphrase",
+      "difficulty": "medium",
+      "source_issue_numbers": [
+        103
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 103,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::50"
+          ],
+          "quote": "103. 故障现象：拖地时拖布硬化，清洁效果差；检测：拖布是否长期未清洗，是否在潮湿环境存放；修复：用温水浸泡拖布，清洗后晾干，更换老化拖布。"
+        }
+      ]
+    },
+    {
+      "id": "r049",
+      "fault_category": "mop_self_cleaning",
+      "fault_category_label": "拖布与自清洁",
+      "query_type": "condition_disambiguation",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        167
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 167,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::79"
+          ],
+          "quote": "167. 故障现象：拖地时机器人无法识别地毯，浸湿地毯；检测：地毯识别传感器是否有灰尘，是否开启地毯识别功能；修复：擦拭传感器，开启地毯识别功能。"
+        }
+      ],
+      "contrast_issue_numbers": [
+        112
+      ]
+    },
+    {
+      "id": "r050",
+      "fault_category": "mop_self_cleaning",
+      "fault_category_label": "拖布与自清洁",
+      "query_type": "multi_evidence",
+      "difficulty": "hard",
+      "source_issue_numbers": [
+        157,
+        198
+      ],
+      "evidence_groups": [
+        {
+          "issue_number": 157,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::75"
+          ],
+          "quote": "157. 故障现象：拖地时拖布发霉，产生异味；检测：拖布是否未晾干存放，是否在潮湿环境使用；修复：更换发霉拖布，清洗后彻底晾干，避免潮湿存放。"
+        },
+        {
+          "issue_number": 198,
+          "chunk_ids": [
+            "故障排除.txt::p0::l3::92"
+          ],
+          "quote": "198. 故障现象：拖地时拖布旋转不均匀，部分区域未拖到；检测：拖布电机是否故障，支架是否松动，地面是否不平；修复：检测电机，紧固支架，在平整地面使用。"
+        }
+      ]
+    }
+  ],
+  "source_region_counts": {
+    "1-50": 16,
+    "51-100": 11,
+    "101-150": 16,
+    "151-200": 17
+  }
+}

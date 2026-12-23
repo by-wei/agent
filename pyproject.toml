@@ -1,7 +1,9 @@
+# 文件用途：配置 Python 依赖、命令行入口、测试路径与静态检查规则。
+
 [project]
 name = "SuperMew"
 version = "0.1.0"
-description = "Add your description here"
+description = "Agentic RAG with MySQL, Milvus and request-isolated streaming"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -10,17 +12,20 @@ dependencies = [
     "uvicorn>=0.30.0",
     "python-dotenv>=1.0.1",
     "requests>=2.32.0",
+    "httpx>=0.27,<1",
     "pymilvus>=2.5.0",
     "python-multipart>=0.0.9",
     "pydantic>=2.8.0",
-    "langchain>=0.2.14",
-    "langchain-core>=0.2.37",
-    "langchain-community>=0.2.12",
-    "langchain-text-splitters>=0.2.2",
-    "langchain-huggingface>=0.1.0",
-    "langchain-openai>=0.1.22",
+    "pydantic-settings>=2.4,<3",
+    "alembic>=1.13,<2",
+    "langchain>=1.2,<2",
+    "langchain-core>=1.2,<2",
+    "langchain-community>=0.4,<0.5",
+    "langchain-text-splitters>=1.1,<2",
+    "langchain-huggingface>=1.2,<2",
+    "langchain-openai>=1.1,<2",
     "sentence-transformers>=3.0.0",
-    "langgraph>=0.2.31",
+    "langgraph>=1.1,<2",
     "pypdf>=4.3.1",
     "docx2txt>=0.8",
     "unstructured",
@@ -36,7 +41,33 @@ dependencies = [
 
 [project.optional-dependencies]
 study = [
-    "langchain-classic>=0.2.0",
+    "langchain-classic>=1,<2",
     "chromadb>=0.5.5",
     "bilibili-api-python>=17.0.0",
 ]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "httpx>=0.27,<1", "ruff>=0.6,<1", "aiosqlite>=0.20,<1"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# 仅将后端运行包纳入构建，学习脚本与数据不作为应用包发布。
+[tool.setuptools.packages.find]
+include = ["backend*"]
+
+# 自动化检查覆盖离线测试与评测指标测试，真实服务诊断需手动运行。
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests", "eval"]
+addopts = "-ra"
+
+# 限定受检查的源码范围，并统一 Python 版本与行宽。
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+include = ["backend/**/*.py", "tests/test_*.py", "tests/conftest.py", "eval/**/*.py", "migrations/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

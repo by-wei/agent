@@ -1,0 +1,32 @@
+{
+  "dataset": "eval/retrieval_dataset.json",
+  "dataset_sha256": "7b4bdf6d9ed2e3f43b469d050af76a1feade1d625c25319793436733d299e0c4",
+  "question_count": 10,
+  "query_type_counts": {
+    "direct_lookup": 4,
+    "paraphrase": 4,
+    "multi_evidence": 2
+  },
+  "source_snapshot": "eval/chunks_snapshot.json",
+  "source_snapshot_sha256": "17b25d00b189a476a2ce731e65b91f8cc8c7561d2a9b397e20a4babcafa1804b",
+  "source_chunk_count": 94,
+  "source_files": [
+    "故障排除.txt"
+  ],
+  "chunk_level": 3,
+  "stage": "pilot",
+  "label_rules": {
+    "relevance": "分块直接对应问题指定的故障条件，并包含相应排查信息；相似但不同的故障不据此标为正例。",
+    "relevant_chunk_ids": "所有证据组 chunk_ids 的去重并集。用于 Hit@K 和首个相关结果排名。",
+    "evidence_groups": "同一组中的分块是替代证据，命中任意一个即覆盖该组；综合题需要覆盖每一组。",
+    "evidence_recall_at_k": "前 K 条结果覆盖的证据组数除以证据组总数；同组重复命中只计一次。",
+    "all_evidence_hit_at_k": "前 K 条结果是否覆盖所有证据组。综合题仅命中其中一组时不算完整召回。",
+    "difficulty": "人工预设的分组标签，尚非实际检索表现测得的难度。"
+  },
+  "validation": {
+    "all_chunk_ids_exist": true,
+    "all_quotes_match_snapshot": true,
+    "all_exact_quote_occurrences_labeled": true
+  },
+  "runner_note": "当前 eval/run_eval.py 尚未读取 relevant_chunk_ids 和 evidence_groups 计算命中、排名或证据召回指标。"
+}

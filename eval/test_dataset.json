@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "question": "这个系统的主要功能是什么？",
+    "expected_keywords": ["问答", "检索", "知识库"],
+    "difficulty": "easy"
+  },
+  {
+    "id": 2,
+    "question": "文本是如何分块的？",
+    "expected_keywords": ["分片", "分块", "层级"],
+    "difficulty": "medium"
+  },
+  {
+    "id": 3,
+    "question": "密集检索和稀疏检索有什么区别？",
+    "expected_keywords": ["向量", "BM25", "语义", "关键词"],
+    "difficulty": "medium"
+  }
+]

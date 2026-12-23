@@ -1,15 +1,21 @@
+/* 文件用途：统一定义聊天、认证、文档管理的配色、布局、状态动画与响应式样式。 */
+
 :root {
+    /* 主题色与浅色背景集中维护，页面组件通过变量保持视觉一致。 */
     --primary-color: #ff9e99;
     --primary-light: #ffb7b2;
     --secondary-color: #ffdac1;
     --accent-color: #e2f0cb;
     --bg-color: #fff5f5;
+    /* 正文与次要文字的颜色层级。 */
     --text-color: #6d6875;
     --text-light: #a5a5a5;
     --white: #ffffff;
     --sidebar-bg: #fff0f0;
+    /* 区分助手回答与用户输入的气泡背景。 */
     --bot-msg-bg: #f0f8ff;
     --user-msg-bg: #ffb7b2;
+    /* 通用阴影、圆角与交互动效。 */
     --shadow: 0 8px 24px rgba(255, 183, 178, 0.2);
     --border-radius: 20px;
     --transition: all 0.3s ease;
@@ -37,21 +43,39 @@ body {
     overflow: hidden;
 }
 
+#app {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 .app-wrapper {
-    width: 95vw;
-    height: 90vh;
-    max-width: 1200px;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
     background-color: var(--white);
-    border-radius: 30px;
-    box-shadow: var(--shadow);
+    border-radius: 0;
+    box-shadow: none;
     display: flex;
     overflow: hidden;
+    border: none;
+}
+
+.app-wrapper.auth-wrapper {
+    width: min(92vw, 560px);
+    height: auto;
+    min-height: 520px;
+    border-radius: 30px;
+    box-shadow: var(--shadow);
     border: 4px solid var(--white);
 }
 
-/* Sidebar */
+/* 导航侧栏布局 */
 .sidebar {
     width: 260px;
+    flex: 0 0 260px;
     background-color: var(--sidebar-bg);
     padding: 20px;
     display: flex;
@@ -173,23 +197,43 @@ body {
     margin-top: 2px;
 }
 
-/* Main Content */
+/* 主内容面板布局 */
 .main-content {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     background-color: var(--white);
     position: relative;
 }
 
+.main-content.auth-main {
+    min-height: 520px;
+    justify-content: center;
+}
+
 .auth-panel {
     margin: auto;
     width: min(440px, 88%);
     background: var(--white);
-    border-radius: 24px;
+    border-radius: 20px;
     padding: 28px;
-    box-shadow: var(--shadow);
-    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: none;
+    border: none;
+}
+
+.auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.auth-logo h1 {
+    font-family: 'Zcool KuaiLe', cursive;
+    color: var(--primary-color);
+    font-size: 1.7rem;
+    font-weight: 700;
 }
 
 .auth-panel h2 {
@@ -282,7 +326,7 @@ body {
     color: var(--text-color);
 }
 
-/* Chat Area */
+/* 消息列表与对话气泡 */
 .chat-container {
     flex: 1;
     padding: 30px;
@@ -443,7 +487,7 @@ body {
     border-bottom-right-radius: 5px;
 }
 
-/* Markdown Styles */
+/* 回答中标题、列表与代码块的排版 */
 .message-content pre {
     background-color: #f8f8f8;
     border-radius: 10px;
@@ -466,12 +510,16 @@ body {
     margin-bottom: 0;
 }
 
+.message-content del {
+    text-decoration: none;
+}
+
 .message-content ul, .message-content ol {
     margin-left: 20px;
     margin-bottom: 10px;
 }
 
-/* Input Area */
+/* 消息输入与发送区域 */
 .input-area-wrapper {
     padding: 20px 30px;
     background-color: var(--white);
@@ -549,7 +597,7 @@ textarea {
     margin-top: 10px;
 }
 
-/* Animations */
+/* 通用进入与交互动画 */
 @keyframes bounce {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-5px); }
@@ -570,7 +618,7 @@ textarea {
     to { opacity: 1; }
 }
 
-/* Loading Indicator */
+/* 等待与加载提示 */
 .typing-indicator {
     display: flex;
     gap: 5px;
@@ -599,7 +647,7 @@ textarea {
     40% { transform: scale(1); }
 }
 
-/* Scrollbar */
+/* 滚动条外观 */
 ::-webkit-scrollbar {
     width: 6px;
 }
@@ -617,8 +665,30 @@ textarea {
     background: #ccc;
 }
 
-/* Responsive */
+/* 小屏幕与窄窗口适配 */
+.mobile-nav {
+    display: none;
+}
+
 @media (max-width: 768px) {
+    .mobile-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 14px;
+        flex-shrink: 0;
+        background: var(--sidebar-bg);
+    }
+
+    .mobile-nav button {
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 10px;
+        color: var(--text-color);
+        background: var(--white);
+        cursor: pointer;
+    }
+
     .app-wrapper {
         width: 100%;
         height: 100%;
@@ -627,11 +697,11 @@ textarea {
     }
     
     .sidebar {
-        display: none; /* Hide sidebar on mobile for now or make it collapsible */
+        display: none; /* 窄屏隐藏侧栏，为聊天区域保留可用宽度 */
     }
 }
 
-/* History Sidebar */
+/* 历史会话侧栏 */
 .history-sidebar {
     position: absolute;
     top: 0;
@@ -767,10 +837,11 @@ textarea {
     background-color: rgba(255, 255, 255, 0.15);
 }
 
-/* Settings Panel */
+/* 知识库与文档设置面板 */
 .settings-panel {
     width: 100%;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     padding: 30px;
     overflow-y: auto;
     background-color: var(--bg-color);
@@ -1178,15 +1249,16 @@ textarea {
     gap: 5px;
 }
 
-/* Chat Area Wrapper */
+/* 聊天区域的弹性布局容器 */
 .chat-area {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
 }
 
-/* Thinking Animation (inside bot bubble) */
+/* 助手消息气泡中的生成等待动画 */
 .thinking-content {
     display: flex;
     flex-direction: column;
@@ -1228,7 +1300,7 @@ textarea {
     font-size: 0.88rem;
 }
 
-/* Thinking trace lines — RAG progress inside thinking bubble */
+/* 等待气泡内展示检索进度与追踪步骤 */
 .thinking-trace-lines {
     display: flex;
     flex-direction: column;
@@ -1267,7 +1339,7 @@ textarea {
     margin-left: 2px;
 }
 
-/* Real-time RAG steps */
+/* 回答生成期间实时追加的检索步骤 */
 .rag-steps-live {
     margin-top: 6px;
 }
@@ -1302,7 +1374,7 @@ textarea {
     margin-left: 4px;
 }
 
-/* Stop button */
+/* 主动停止生成按钮 */
 .stop-btn {
     background-color: #ff6b6b !important;
     box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3) !important;
@@ -1312,3 +1384,11 @@ textarea {
     background-color: #ee5a5a !important;
     transform: scale(1.1) !important;
 }
+
+.auth-restoring { margin: auto; padding: 30px; }
+.generation-status { margin: 6px 16px; color: var(--text-light); font-size: .85rem; }
+.knowledge-controls { flex-shrink: 0; padding: 10px 18px; background: #fff9f8; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-bottom: 1px solid #f3e5e3; }
+.knowledge-controls input, .knowledge-controls select, .knowledge-members input, .knowledge-members select { padding: 7px; border: 1px solid #ead8d6; border-radius: 7px; max-width: 100%; }
+.knowledge-controls button, .knowledge-members button { padding: 8px 12px; border: none; border-radius: 8px; background: var(--primary-light); cursor: pointer; }
+.knowledge-create { display:flex; gap:6px; flex-wrap:wrap; }
+.knowledge-members { padding: 12px; margin-bottom: 18px; background: #fff9f8; border-radius: 12px; }
